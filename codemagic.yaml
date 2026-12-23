@@ -1,0 +1,43 @@
+workflows:
+  build-ios-dylib:
+    name: Build TurathCredits iOS dylib
+    max_build_duration: 20
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Compile iOS arm64 dylib
+        script: |
+          set -e
+          mkdir -p build
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          echo "Using iPhoneOS SDK: $SDK_PATH"
+
+          clang \
+            -arch arm64 \
+            -isysroot "$SDK_PATH" \
+            -miphoneos-version-min=14.0 \
+            -dynamiclib \
+            -fobjc-arc \
+            -O2 \
+            -Wall -Wextra \
+            -install_name "@rpath/TurathCredits.dylib" \
+            -framework Foundation \
+            -framework UIKit \
+            -framework QuartzCore \
+            -o build/TurathCredits.dylib \
+            src/TurathCredits.m
+
+          codesign -f -s - build/TurathCredits.dylib
+
+          echo "=== Binary Info ==="
+          file build/TurathCredits.dylib
+          otool -L build/TurathCredits.dylib
+      - name: Package ZIP for iOS direct download
+        script: |
+          set -e
+          (cd build && zip -0 TurathCredits-dylib.zip TurathCredits.dylib)
+          ls -lh build/TurathCredits.dylib build/TurathCredits-dylib.zip
+    artifacts:
+      - build/TurathCredits.dylib
+      - build/TurathCredits-dylib.zip

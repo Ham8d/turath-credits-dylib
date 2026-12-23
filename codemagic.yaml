@@ -24,6 +24,7 @@ workflows:
             -install_name "@rpath/TurathCredits.dylib" \
             -framework Foundation \
             -framework UIKit \
+            -framework CoreGraphics \
             -framework QuartzCore \
             -o build/TurathCredits.dylib \
             src/TurathCredits.m
